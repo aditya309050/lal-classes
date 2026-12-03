@@ -85,8 +85,12 @@ export const CoursesSection: React.FC = () => {
                     </td>
                     <td className="py-4 px-4 text-center">
                       <button
-                        onClick={() => setSelectedCourse(course)}
-                        className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold text-xs transition"
+                        onClick={() => {
+                          setSelectedCourse(course);
+                          const el = document.getElementById('course-spotlight-card');
+                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold text-xs transition cursor-pointer"
                       >
                         View Details
                       </button>
@@ -99,7 +103,7 @@ export const CoursesSection: React.FC = () => {
         </div>
 
         {/* Detailed Selected Course Spotlight Card */}
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border-2 border-red-900/10 shadow-md">
+        <div id="course-spotlight-card" className="bg-white rounded-2xl p-6 sm:p-8 border-2 border-red-900/10 shadow-md scroll-mt-20">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
             <div>
               <div className="flex items-center gap-2">
@@ -139,7 +143,7 @@ export const CoursesSection: React.FC = () => {
                 <span>WhatsApp Inquiry (8969940709)</span>
               </a>
               <button
-                onClick={() => openLightbox('/live-assets/AdmissionNotice_2026.jpg', 'Admission Notification Notice 2026')}
+                onClick={() => openLightbox('/live-assets/AdmissionNotice_2026.webp', 'Admission Notification Notice 2026')}
                 className="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 transition cursor-pointer"
               >
                 View Notice

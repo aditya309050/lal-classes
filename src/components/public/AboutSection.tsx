@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { 
   Award, 
@@ -20,6 +21,7 @@ interface AboutSectionProps {
 }
 
 export const AboutSection: React.FC = () => {
+  const navigate = useNavigate();
   const { setActiveView, setIsAdmissionModalOpen } = useApp();
 
   return (
@@ -30,11 +32,11 @@ export const AboutSection: React.FC = () => {
         <div className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
           <div className="relative h-48 sm:h-72 w-full bg-slate-900 overflow-hidden">
             <img 
-              src="/live-assets/about-lalclasses-img.jpg" 
+              src="/live-assets/about-lalclasses-img.webp" 
               alt="Lal Classes Concept School Banner"
               className="w-full h-full object-cover"
               onError={(e) => {
-                (e.target as HTMLImageElement).src = '/live-assets/lalclasses.jpg';
+                (e.target as HTMLImageElement).src = '/live-assets/lalclasses.webp';
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-end p-6 sm:p-8">
@@ -83,7 +85,7 @@ export const AboutSection: React.FC = () => {
             <div className="md:col-span-4 text-center space-y-3">
               <div className="relative inline-block">
                 <img 
-                  src="/live-assets/dir-photo.png" 
+                  src="/live-assets/dir-photo.webp" 
                   alt="Devendra Prasad (Devi Lal)" 
                   className="w-48 sm:w-56 h-64 object-cover object-top rounded-2xl mx-auto shadow-md border-4 border-red-900/10"
                 />
@@ -115,7 +117,7 @@ export const AboutSection: React.FC = () => {
                 </h2>
               </div>
 
-              <div className="text-sm text-slate-700 leading-relaxed space-y-3 text-justify">
+              <div className="text-sm text-slate-700 leading-relaxed space-y-3 text-left">
                 <p className="font-semibold text-slate-900">
                   Dear Parents and Prospective students,
                 </p>
@@ -164,7 +166,7 @@ export const AboutSection: React.FC = () => {
               <button
                 onClick={() => {
                   setActiveView('admissions');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigate('/admissions');
                 }}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#990000] hover:text-red-800 transition-colors cursor-pointer group/link"
               >
@@ -198,7 +200,7 @@ export const AboutSection: React.FC = () => {
               <button
                 onClick={() => {
                   setActiveView('courses');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigate('/courses');
                 }}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#92400e] hover:text-amber-800 transition-colors cursor-pointer group/link"
               >
@@ -261,8 +263,11 @@ export const AboutSection: React.FC = () => {
                 Enroll in Session 2026-27 Batches
               </button>
               <button
-                onClick={() => setActiveView('courses')}
-                className="px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/30 transition"
+                onClick={() => {
+                  setActiveView('courses');
+                  navigate('/courses');
+                }}
+                className="px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/30 transition cursor-pointer"
               >
                 Explore Courses & Batch Timings
               </button>

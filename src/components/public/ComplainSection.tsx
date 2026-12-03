@@ -133,11 +133,15 @@ export const ComplainSection: React.FC<ComplainSectionProps> = ({ isHome: propIs
                 <div className="pt-2">
                   <button
                     onClick={() => {
+                      const ticketId = submittedTicket;
                       setSubmittedTicket(null);
                       setActiveTab('TRACK');
-                      setTrackQuery(submittedTicket);
+                      setTrackQuery(ticketId);
+                      const found = grievances.find(g => g.ticketNo === ticketId);
+                      setTrackedResult(found || null);
+                      setHasTracked(true);
                     }}
-                    className="px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl transition"
+                    className="px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                   >
                     Track Status Now
                   </button>

@@ -31,7 +31,7 @@ export const NoticeSection: React.FC<NoticeSectionProps> = ({ isHome: propIsHome
   });
 
   return (
-    <div className="bg-slate-50 py-10 lg:py-14">
+    <div id="notices-section" className="bg-slate-50 py-10 lg:py-14 scroll-mt-16">
       <div className="w-[94%] lg:w-[85%] mx-auto px-2 sm:px-4 lg:px-6 space-y-10">
         
         {/* Header */}

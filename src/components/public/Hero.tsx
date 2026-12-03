@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { 
   Play, 
@@ -17,22 +18,25 @@ import {
 import { SCHOOL_INFO } from '../../data/mockData';
 
 export const Hero: React.FC = () => {
+  const navigate = useNavigate();
   const { 
     setActiveView, 
     setIsAdmissionModalOpen,
+    setIsWhatsappModalOpen,
     openLightbox 
   } = useApp();
 
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#700000] text-white">
+    <section id="hero-section" className="relative w-full overflow-hidden bg-[#700000] text-white">
       
       {/* Background Image with Precise Crimson Gradient Overlay */}
       <div className="absolute inset-0 z-0">
         <img 
-          src="/live-assets/071221031623.jpg" 
+          src="/live-assets/071221031623.webp" 
           alt="Lal Classes Concept School Campus" 
           className="w-full h-full object-cover object-[center_35%]"
         />
@@ -83,18 +87,16 @@ export const Hero: React.FC = () => {
                 ADMISSION 2026-27
               </button>
 
-              <a
-                href="https://wa.me/918969940709?text=Hello%20Lal%20Classes%20Reception%2C%20I%20have%20an%20inquiry%20regarding%20school%20admissions%20and%20courses."
-                target="_blank"
-                rel="noreferrer"
+              <button
+                onClick={() => setIsWhatsappModalOpen(true)}
                 className="px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl hover:shadow-emerald-500/30 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center gap-2"
-                title="Chat with Receptionist on WhatsApp"
+                title="Chat with Receptionist on WhatsApp (+91 8969940709)"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M12.031 2C6.495 2 2 6.494 2 12.029c0 1.942.555 3.754 1.517 5.292L2 22l4.821-1.479a9.98 9.98 0 005.21 1.487h.004c5.534 0 10.029-4.495 10.029-10.03 0-2.678-1.042-5.198-2.936-7.091A9.97 9.97 0 0012.031 2zm0 18.256c-1.636 0-3.238-.439-4.633-1.272l-.332-.198-3.447 1.057 1.077-3.359-.217-.346a8.212 8.212 0 01-1.264-4.409c0-4.549 3.702-8.251 8.255-8.251 2.203 0 4.275.859 5.834 2.417a8.204 8.204 0 012.416 5.833c0 4.551-3.703 8.254-8.255 8.254zm4.529-6.182c-.248-.124-1.469-.725-1.696-.807-.228-.083-.394-.124-.56.124-.166.248-.642.807-.787.973-.145.166-.29.186-.538.062-.248-.124-1.048-.387-1.996-1.233-.738-.658-1.236-1.472-1.381-1.72-.145-.248-.016-.382.108-.506.112-.111.248-.29.373-.435.124-.145.166-.248.248-.415.083-.166.041-.311-.021-.435-.062-.124-.56-1.35-.767-1.847-.202-.486-.407-.42-.56-.428l-.477-.008c-.166 0-.435.062-.663.311-.228.248-.871.851-.871 2.074 0 1.224.891 2.406 1.015 2.572.124.166 1.754 2.678 4.25 3.754.594.256 1.058.41 1.42.525.597.19 1.14.163 1.569.099.478-.072 1.469-.601 1.676-1.182.207-.581.207-1.078.145-1.182-.062-.104-.228-.166-.476-.29z" />
                 </svg>
-                <span>WhatsApp: 8969940709</span>
-              </a>
+                <span>WhatsApp Options</span>
+              </button>
 
               <button
                 onClick={() => {
@@ -103,6 +105,7 @@ export const Hero: React.FC = () => {
                     el.scrollIntoView({ behavior: 'smooth' });
                   } else {
                     setActiveView('courses');
+                    navigate('/courses');
                   }
                 }}
                 className="px-7 py-3.5 rounded-xl bg-[#600000]/70 hover:bg-[#780000]/80 text-white font-bold text-xs sm:text-sm uppercase tracking-wider border border-white/30 hover:border-white/60 shadow transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
@@ -131,12 +134,12 @@ export const Hero: React.FC = () => {
 
               {/* Golden Framed Image Card */}
               <div 
-                onClick={() => openLightbox('/live-assets/271121030029.jpg', 'Merit Achievers with Director Sir Devendra Prasad')}
+                onClick={() => openLightbox('/live-assets/271121030029.webp', 'Merit Achievers with Director Sir Devendra Prasad')}
                 className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-[3px] border-amber-400 shadow-2xl bg-black cursor-pointer group"
                 title="Click to view full photo"
               >
                 <img
-                  src="/live-assets/271121030029.jpg"
+                  src="/live-assets/271121030029.webp"
                   alt="Director Sir Devendra Prasad with students"
                   className="w-full h-[320px] sm:h-[390px] lg:h-[430px] object-cover object-center group-hover:scale-103 transition duration-500"
                 />
@@ -220,14 +223,33 @@ export const Hero: React.FC = () => {
               </button>
             </div>
             
-            <div className="relative aspect-video bg-black">
-              <video
-                src="http://www.lalclasses.com/download/lccs_2026.mp4"
-                poster="/live-assets/lalposter.PNG"
-                controls
-                autoPlay
-                className="w-full h-full object-contain"
-              />
+            <div className="relative aspect-video bg-black flex items-center justify-center">
+              {!videoError ? (
+                <video
+                  src="http://www.lalclasses.com/download/lccs_2026.mp4"
+                  poster="/live-assets/lalposter.webp"
+                  controls
+                  autoPlay
+                  onError={() => setVideoError(true)}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <div className="text-center p-6 space-y-4 max-w-md">
+                  <img src="/live-assets/lalposter.webp" alt="Campus Tour Poster" className="max-h-48 mx-auto rounded-xl shadow-lg border border-slate-700" />
+                  <p className="text-xs text-slate-300">
+                    Online video stream is currently experiencing connectivity. You can explore our campus video tours and celebrations on Facebook.
+                  </p>
+                  <a
+                    href={SCHOOL_INFO.facebook}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer"
+                  >
+                    <span>Watch Videos on Facebook</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>

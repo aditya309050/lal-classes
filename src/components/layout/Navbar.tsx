@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { 
   Phone, 
@@ -26,17 +27,59 @@ export const Navbar: React.FC = () => {
     setActiveView, 
     setCurrentRole,
     setIsAdmissionModalOpen,
+    setIsWhatsappModalOpen,
     openLightbox 
   } = useApp();
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [downloadDropdownOpen, setDownloadDropdownOpen] = useState(false);
 
-  const handleNav = (view: ActiveView) => {
-    setActiveView(view);
+  const routeMap: Record<ActiveView, string> = {
+    'home': '/',
+    'about': '/about',
+    'courses': '/courses',
+    'admissions': '/admissions',
+    'results': '/results',
+    'downloads': '/downloads',
+    'notices': '/notices',
+    'gallery': '/gallery',
+    'complain': '/complain',
+    'contact': '/contact',
+    'quick-fee': '/quick-fee',
+    'student-portal': '/portal',
+    'admin-portal': '/portal'
+  };
+
+  const handleNav = (view: ActiveView, sectionId?: string) => {
     setMobileMenuOpen(false);
     setDownloadDropdownOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setActiveView(view);
+
+    const targetPath = routeMap[view] || '/';
+
+    // If already on homepage and clicking a section anchor
+    if (sectionId && location.pathname === '/') {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+
+    // Navigate to the target route
+    navigate(targetPath);
+
+    if (sectionId && targetPath === '/') {
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleOpenDownloadDoc = (url: string, title: string) => {
@@ -101,15 +144,13 @@ export const Navbar: React.FC = () => {
               >
                 TW
               </a>
-              <a 
-                href="https://wa.me/918969940709?text=Hello%20Lal%20Classes%20Reception%2C%20I%20have%20an%20inquiry%20regarding%20school%20admissions." 
-                target="_blank" 
-                rel="noreferrer"
-                className="bg-[#25D366] hover:bg-[#20ba59] text-white font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 transition shadow-xs text-[10px]"
-                title="WhatsApp Receptionist: 8969940709"
+              <button 
+                onClick={() => setIsWhatsappModalOpen(true)}
+                className="bg-[#25D366] hover:bg-[#20ba59] text-white font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 transition shadow-xs text-[10px] cursor-pointer"
+                title="WhatsApp Options: 8969940709"
               >
                 <span>WA: 8969940709</span>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -127,7 +168,7 @@ export const Navbar: React.FC = () => {
           >
             <div className="relative">
               <img 
-                src="/live-assets/logo1.jpg" 
+                src="/live-assets/logo1.webp" 
                 alt="Lal Classes Concept School" 
                 className="h-12 sm:h-14 lg:h-16 object-contain"
                 onError={(e) => {
@@ -135,7 +176,7 @@ export const Navbar: React.FC = () => {
                 }}
               />
               <img 
-                src="/live-assets/logo.png" 
+                src="/live-assets/logo.webp" 
                 alt="Emblem" 
                 className="h-10 w-10 object-contain sm:hidden"
               />
@@ -182,18 +223,16 @@ export const Navbar: React.FC = () => {
               <span>Pay Fee</span>
             </button>
 
-            <a
-              href="https://wa.me/918969940709?text=Hello%20Reception%2C%20I%20have%20an%20inquiry%20regarding%20Lal%20Classes."
-              target="_blank"
-              rel="noreferrer"
+            <button
+              onClick={() => setIsWhatsappModalOpen(true)}
               className="px-3.5 py-2 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer hover:shadow-md"
-              title="Chat with Receptionist (8969940709)"
+              title="Chat with Receptionist on WhatsApp (+91 8969940709)"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                 <path d="M12.031 2C6.495 2 2 6.494 2 12.029c0 1.942.555 3.754 1.517 5.292L2 22l4.821-1.479a9.98 9.98 0 005.21 1.487h.004c5.534 0 10.029-4.495 10.029-10.03 0-2.678-1.042-5.198-2.936-7.091A9.97 9.97 0 0012.031 2zm0 18.256c-1.636 0-3.238-.439-4.633-1.272l-.332-.198-3.447 1.057 1.077-3.359-.217-.346a8.212 8.212 0 01-1.264-4.409c0-4.549 3.702-8.251 8.255-8.251 2.203 0 4.275.859 5.834 2.417a8.204 8.204 0 012.416 5.833c0 4.551-3.703 8.254-8.255 8.254zm4.529-6.182c-.248-.124-1.469-.725-1.696-.807-.228-.083-.394-.124-.56.124-.166.248-.642.807-.787.973-.145.166-.29.186-.538.062-.248-.124-1.048-.387-1.996-1.233-.738-.658-1.236-1.472-1.381-1.72-.145-.248-.016-.382.108-.506.112-.111.248-.29.373-.435.124-.145.166-.248.248-.415.083-.166.041-.311-.021-.435-.062-.124-.56-1.35-.767-1.847-.202-.486-.407-.42-.56-.428l-.477-.008c-.166 0-.435.062-.663.311-.228.248-.871.851-.871 2.074 0 1.224.891 2.406 1.015 2.572.124.166 1.754 2.678 4.25 3.754.594.256 1.058.41 1.42.525.597.19 1.14.163 1.569.099.478-.072 1.469-.601 1.676-1.182.207-.581.207-1.078.145-1.182-.062-.104-.228-.166-.476-.29z" />
               </svg>
               <span>WhatsApp Reception</span>
-            </a>
+            </button>
           </div>
 
           {/* Mobile Menu Hamburger */}
@@ -232,7 +271,7 @@ export const Navbar: React.FC = () => {
 
             <li>
               <button
-                onClick={() => handleNav('about')}
+                onClick={() => handleNav('about', 'about-section')}
                 className={`px-4 py-3 transition hover:bg-red-800 cursor-pointer ${activeView === 'about' ? 'bg-red-950 text-amber-300 font-bold' : ''}`}
               >
                 About Us
@@ -241,7 +280,7 @@ export const Navbar: React.FC = () => {
 
             <li>
               <button
-                onClick={() => handleNav('courses')}
+                onClick={() => handleNav('courses', 'courses-section')}
                 className={`px-4 py-3 transition hover:bg-red-800 cursor-pointer ${activeView === 'courses' ? 'bg-red-950 text-amber-300 font-bold' : ''}`}
               >
                 Courses
@@ -250,7 +289,7 @@ export const Navbar: React.FC = () => {
 
             <li>
               <button
-                onClick={() => handleNav('admissions')}
+                onClick={() => handleNav('admissions', 'admissions-section')}
                 className={`px-4 py-3 transition hover:bg-red-800 relative cursor-pointer ${activeView === 'admissions' ? 'bg-red-950 text-amber-300 font-bold' : ''}`}
               >
                 <span>Admission</span>
@@ -262,7 +301,7 @@ export const Navbar: React.FC = () => {
 
             <li>
               <button
-                onClick={() => handleNav('results')}
+                onClick={() => handleNav('results', 'results-section')}
                 className={`px-4 py-3 transition hover:bg-red-800 relative cursor-pointer ${activeView === 'results' ? 'bg-red-950 text-amber-300 font-bold' : ''}`}
               >
                 <span>Result</span>
@@ -309,7 +348,7 @@ export const Navbar: React.FC = () => {
                   </a>
 
                   <button
-                    onClick={() => handleOpenDownloadDoc('/live-assets/CLASS-III.jpg', 'Syllabus For Ent. Test Learner Class III')}
+                    onClick={() => handleOpenDownloadDoc('/live-assets/CLASS-III.webp', 'Syllabus For Ent. Test Learner Class III')}
                     className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs font-semibold hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
                   >
                     <Download className="w-4 h-4 text-amber-600 shrink-0" />
@@ -317,7 +356,7 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   <button
-                    onClick={() => handleOpenDownloadDoc('/live-assets/CLASS-IV.jpg', 'Syllabus For Ent. Test Junior Foundation Class IV')}
+                    onClick={() => handleOpenDownloadDoc('/live-assets/CLASS-IV.webp', 'Syllabus For Ent. Test Junior Foundation Class IV')}
                     className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs font-semibold hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
                   >
                     <Download className="w-4 h-4 text-amber-600 shrink-0" />
@@ -325,7 +364,7 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   <button
-                    onClick={() => handleOpenDownloadDoc('/live-assets/CLASS-V.jpg', 'Syllabus For Ent. Test Target Class V')}
+                    onClick={() => handleOpenDownloadDoc('/live-assets/CLASS-V.webp', 'Syllabus For Ent. Test Target Class V')}
                     className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs font-semibold hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
                   >
                     <Download className="w-4 h-4 text-amber-600 shrink-0" />
@@ -348,7 +387,7 @@ export const Navbar: React.FC = () => {
 
             <li>
               <button
-                onClick={() => handleNav('notices')}
+                onClick={() => handleNav('notices', 'notices-section')}
                 className={`px-4 py-3 transition hover:bg-red-800 cursor-pointer ${activeView === 'notices' ? 'bg-red-950 text-amber-300 font-bold' : ''}`}
               >
                 Notice
@@ -357,7 +396,7 @@ export const Navbar: React.FC = () => {
 
             <li>
               <button
-                onClick={() => handleNav('gallery')}
+                onClick={() => handleNav('gallery', 'gallery-section')}
                 className={`px-4 py-3 transition hover:bg-red-800 cursor-pointer ${activeView === 'gallery' ? 'bg-red-950 text-amber-300 font-bold' : ''}`}
               >
                 Gallery
@@ -375,7 +414,7 @@ export const Navbar: React.FC = () => {
 
             <li>
               <button
-                onClick={() => handleNav('contact')}
+                onClick={() => handleNav('contact', 'contact-section')}
                 className={`px-4 py-3 transition hover:bg-red-800 cursor-pointer ${activeView === 'contact' ? 'bg-red-950 text-amber-300 font-bold' : ''}`}
               >
                 Contact Us
@@ -404,63 +443,63 @@ export const Navbar: React.FC = () => {
           <div className="lg:hidden bg-[#800000] text-white px-4 py-4 space-y-2 border-t border-red-800 animate-in fade-in">
             <button
               onClick={() => handleNav('home')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               Home
             </button>
             <button
-              onClick={() => handleNav('about')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              onClick={() => handleNav('about', 'about-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               About Us
             </button>
             <button
-              onClick={() => handleNav('courses')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              onClick={() => handleNav('courses', 'courses-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               Courses (Sainik / Military / CBSE)
             </button>
             <button
-              onClick={() => handleNav('admissions')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm flex items-center justify-between"
+              onClick={() => handleNav('admissions', 'admissions-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm flex items-center justify-between cursor-pointer"
             >
               <span>Admission (2026-27)</span>
               <span className="text-[10px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded font-bold">Open</span>
             </button>
             <button
-              onClick={() => handleNav('results')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm flex items-center justify-between"
+              onClick={() => handleNav('results', 'results-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm flex items-center justify-between cursor-pointer"
             >
               <span>Entrance Exam Result 2026</span>
               <span className="text-[10px] bg-white text-red-800 px-2 py-0.5 rounded font-bold">New</span>
             </button>
             <button
-              onClick={() => handleNav('downloads')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              onClick={() => handleNav('downloads', 'downloads-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               Downloads (Syllabus & Forms)
             </button>
             <button
-              onClick={() => handleNav('notices')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              onClick={() => handleNav('notices', 'notices-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               Notice Board
             </button>
             <button
-              onClick={() => handleNav('gallery')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              onClick={() => handleNav('gallery', 'gallery-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               Photo Gallery
             </button>
             <button
               onClick={() => handleNav('complain')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               Complain / Grievance Redressal
             </button>
             <button
-              onClick={() => handleNav('contact')}
-              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm"
+              onClick={() => handleNav('contact', 'contact-section')}
+              className="w-full text-left py-2 px-3 rounded hover:bg-red-900 font-semibold text-sm cursor-pointer"
             >
               Contact Us
             </button>
@@ -470,13 +509,13 @@ export const Navbar: React.FC = () => {
                   setCurrentRole('STUDENT');
                   handleNav('student-portal');
                 }}
-                className="w-full py-2 bg-amber-400 text-slate-950 font-bold rounded text-xs text-center"
+                className="w-full py-2 bg-amber-400 text-slate-950 font-bold rounded text-xs text-center cursor-pointer"
               >
                 Student / Parent Login
               </button>
               <button
                 onClick={() => handleNav('quick-fee')}
-                className="w-full py-2 bg-white text-red-900 font-bold rounded text-xs text-center"
+                className="w-full py-2 bg-white text-red-900 font-bold rounded text-xs text-center cursor-pointer"
               >
                 Online Fee Payment
               </button>
@@ -486,23 +525,16 @@ export const Navbar: React.FC = () => {
 
       </nav>
 
-      {/* TIER 4: HOT ANNOUNCEMENT Ticker Ribbon (Full Width) */}
-      <div className="w-full bg-gradient-to-r from-[#990000] via-[#800000] to-[#660000] text-white py-2.5 px-4 sm:px-8 lg:px-12 text-center shadow-inner border-t border-red-800/40">
-        <div className="w-full flex flex-col md:flex-row items-center justify-between gap-2">
-          <div className="flex items-center space-x-2 text-left">
-            <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[11px] uppercase tracking-wider animate-pulse shrink-0">
-              HOT ANNOUNCEMENT
-            </span>
-            <span className="text-xs sm:text-sm font-black tracking-wide font-['Outfit'] text-amber-200">
-              {SCHOOL_INFO.tagline}
-            </span>
-          </div>
-
-          <div className="flex items-center space-x-3 text-xs">
-            <span className="text-slate-200">Reg: <b className="text-white">{SCHOOL_INFO.registrationNo}</b></span>
-            <span className="text-amber-400">•</span>
-            <span className="text-slate-200">UDISE: <b className="text-white">{SCHOOL_INFO.udiseCode}</b></span>
-          </div>
+      {/* TIER 4: Statutory Ribbon (Reg & UDISE only - Left Aligned) */}
+      <div className="w-full bg-[#800000] text-white py-1.5 px-4 sm:px-8 lg:px-12 shadow-inner border-t border-red-800/40">
+        <div className="w-full flex items-center justify-start gap-3 text-xs sm:text-sm font-medium">
+          <span className="text-slate-200">
+            Reg: <strong className="text-white font-bold tracking-wide">{SCHOOL_INFO.registrationNo}</strong>
+          </span>
+          <span className="text-amber-400 font-bold">•</span>
+          <span className="text-slate-200">
+            UDISE: <strong className="text-white font-bold tracking-wide">{SCHOOL_INFO.udiseCode}</strong>
+          </span>
         </div>
       </div>
 

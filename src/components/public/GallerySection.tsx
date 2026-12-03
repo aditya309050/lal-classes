@@ -14,17 +14,17 @@ interface GallerySectionProps {
 }
 
 export const GallerySection: React.FC<GallerySectionProps> = ({ isHome: propIsHome }) => {
-  const { activeView, openLightbox } = useApp();
+  const { activeView, openLightbox, galleryPhotos } = useApp();
   const isHome = propIsHome !== undefined ? propIsHome : activeView === 'home';
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | 'Cultural' | 'Celebration' | 'Campus' | 'Leadership'>('ALL');
 
-  const filteredPhotos = GALLERY_PHOTOS.filter(photo => {
+  const filteredPhotos = galleryPhotos.filter(photo => {
     if (selectedCategory === 'ALL') return true;
     return photo.category === selectedCategory;
   });
 
   return (
-    <div className="bg-slate-50 py-10 lg:py-14">
+    <div id="gallery-section" className="bg-slate-50 py-10 lg:py-14 scroll-mt-16">
       <div className="w-[94%] lg:w-[85%] mx-auto px-2 sm:px-4 lg:px-6 space-y-10">
         
         {/* Header matching Gallery.aspx */}
@@ -69,6 +69,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ isHome: propIsHo
                 <img
                   src={photo.imageUrl}
                   alt={photo.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                 />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">

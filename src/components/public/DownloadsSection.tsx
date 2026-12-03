@@ -7,7 +7,8 @@ import {
   Sparkles, 
   CheckCircle, 
   ZoomIn, 
-  ExternalLink 
+  ExternalLink,
+  Search
 } from 'lucide-react';
 import { DOWNLOADS_DATA } from '../../data/mockData';
 
@@ -19,14 +20,18 @@ export const DownloadsSection: React.FC<DownloadsSectionProps> = ({ isHome: prop
   const { activeView, openLightbox, setIsAdmissionModalOpen } = useApp();
   const isHome = propIsHome !== undefined ? propIsHome : activeView === 'home';
   const [activeCategory, setActiveCategory] = useState<'ALL' | 'Admission Form' | 'Entrance Syllabus' | 'Notice/Brochure'>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const filteredItems = DOWNLOADS_DATA.filter(item => {
-    if (activeCategory === 'ALL') return true;
-    return item.category === activeCategory;
+    const matchCategory = activeCategory === 'ALL' || item.category === activeCategory;
+    const matchSearch = !searchQuery.trim() ||
+      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCategory && matchSearch;
   });
 
   return (
-    <div className="bg-slate-50 py-10 lg:py-14">
+    <div id="downloads-section" className="bg-slate-50 py-10 lg:py-14 scroll-mt-16">
       <div className="w-[94%] lg:w-[85%] mx-auto px-2 sm:px-4 lg:px-6 space-y-10">
         
         {/* Header */}
@@ -42,21 +47,34 @@ export const DownloadsSection: React.FC<DownloadsSectionProps> = ({ isHome: prop
           </p>
         </div>
 
-        {/* Filter categories */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {(['ALL', 'Admission Form', 'Entrance Syllabus', 'Notice/Brochure'] as const).map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                activeCategory === cat
-                  ? 'bg-red-700 text-white shadow-sm'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        {/* Search & Filter bar */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search downloads (e.g. Class IV, Syllabus)..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-600 bg-slate-50"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-1.5 w-full md:w-auto">
+            {(['ALL', 'Admission Form', 'Entrance Syllabus', 'Notice/Brochure'] as const).map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  activeCategory === cat
+                    ? 'bg-red-700 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Downloads Grid */}

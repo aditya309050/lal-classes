@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { 
   Calendar, 
@@ -14,10 +15,11 @@ import {
 import { SCHOOL_INFO, getReceptionistWhatsappUrl } from '../../data/mockData';
 
 export const AdmissionSection: React.FC = () => {
+  const navigate = useNavigate();
   const { setIsAdmissionModalOpen, openLightbox, setActiveView } = useApp();
 
   return (
-    <div className="bg-slate-50 py-10 lg:py-14">
+    <div id="admissions-section" className="bg-slate-50 py-10 lg:py-14 scroll-mt-16">
       <div className="w-[94%] lg:w-[85%] mx-auto px-2 sm:px-4 lg:px-6 space-y-10">
         
         {/* Header */}
@@ -43,7 +45,7 @@ export const AdmissionSection: React.FC = () => {
                 Official Scanned Notice
               </span>
               <button
-                onClick={() => openLightbox('/live-assets/AdmissionNotice_2026.jpg', 'Admission Notification for Class III, IV & V Session 2026-27')}
+                onClick={() => openLightbox('/live-assets/AdmissionNotice_2026.webp', 'Admission Notification for Class III, IV & V Session 2026-27')}
                 className="text-xs text-blue-600 hover:underline flex items-center gap-1 font-semibold"
               >
                 <ZoomIn className="w-3.5 h-3.5" /> Full Zoom
@@ -51,11 +53,11 @@ export const AdmissionSection: React.FC = () => {
             </div>
 
             <div 
-              onClick={() => openLightbox('/live-assets/AdmissionNotice_2026.jpg', 'Admission Notification for Class III, IV & V Session 2026-27')}
+              onClick={() => openLightbox('/live-assets/AdmissionNotice_2026.webp', 'Admission Notification for Class III, IV & V Session 2026-27')}
               className="relative cursor-pointer group rounded-xl overflow-hidden border border-slate-200"
             >
               <img 
-                src="/live-assets/AdmissionNotice_2026.jpg" 
+                src="/live-assets/AdmissionNotice_2026.webp" 
                 alt="Admission Notification for Class III, IV & V Session 2026-27"
                 className="w-full h-auto max-h-[520px] object-contain group-hover:scale-102 transition duration-300"
               />
@@ -190,7 +192,15 @@ export const AdmissionSection: React.FC = () => {
                 </a>
 
                 <button
-                  onClick={() => setActiveView('downloads')}
+                  onClick={() => {
+                    const el = document.getElementById('downloads-section');
+                    if (el) {
+                      el.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      setActiveView('downloads');
+                      navigate('/downloads');
+                    }
+                  }}
                   className="px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 transition cursor-pointer"
                 >
                   Download Syllabus for Test

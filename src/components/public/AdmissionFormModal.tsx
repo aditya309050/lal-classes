@@ -33,10 +33,12 @@ export const AdmissionFormModal: React.FC = () => {
   });
 
   const [generatedApp, setGeneratedApp] = useState<{ applicationId: string; studentName: string } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   if (!isAdmissionModalOpen) return null;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    setErrorMessage('');
     setFormData(prev => ({
       ...prev,
       [e.target.name]: e.target.value
@@ -44,12 +46,13 @@ export const AdmissionFormModal: React.FC = () => {
   };
 
   const handleNext = () => {
-    if (step === 1 && (!formData.studentName || !formData.dob || !formData.parentName)) {
-      alert('Please fill in candidate name, date of birth, and parent name.');
+    setErrorMessage('');
+    if (step === 1 && (!formData.studentName.trim() || !formData.dob || !formData.parentName.trim())) {
+      setErrorMessage('Please fill in candidate full name, date of birth, and parent/guardian name.');
       return;
     }
-    if (step === 2 && (!formData.parentPhone || !formData.address)) {
-      alert('Please fill in parent phone number and residential address.');
+    if (step === 2 && (!formData.parentPhone.trim() || !formData.address.trim())) {
+      setErrorMessage('Please fill in parent contact number and residential address.');
       return;
     }
     setStep(prev => prev + 1);
@@ -64,7 +67,20 @@ export const AdmissionFormModal: React.FC = () => {
   const handleClose = () => {
     setIsAdmissionModalOpen(false);
     setGeneratedApp(null);
+    setErrorMessage('');
     setStep(1);
+    setFormData({
+      studentName: '',
+      dob: '',
+      gender: 'Male',
+      gradeApplying: 'Class V (Target Batch)',
+      targetCourse: 'SAINIK SCHOOL Entrance Preparation',
+      parentName: '',
+      parentEmail: '',
+      parentPhone: '',
+      previousSchool: '',
+      address: ''
+    });
   };
 
   return (
@@ -97,6 +113,12 @@ export const AdmissionFormModal: React.FC = () => {
 
         {/* Modal Body */}
         <div className="p-5 sm:p-8 overflow-y-auto flex-1">
+          {errorMessage && (
+            <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2 animate-fade-in">
+              <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+              <span>{errorMessage}</span>
+            </div>
+          )}
           
           {generatedApp ? (
             /* Submission Success & Registration Slip */

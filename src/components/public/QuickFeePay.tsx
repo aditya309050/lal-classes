@@ -9,42 +9,76 @@ import {
   AlertCircle,
   Receipt
 } from 'lucide-react';
-import { FeeItem, Student } from '../../types';
+import { FeeItem, PaymentTransaction } from '../../types';
 
 interface QuickFeePayProps {
   isHome?: boolean;
 }
 
 export const QuickFeePay: React.FC<QuickFeePayProps> = ({ isHome: propIsHome }) => {
-  const { activeView, allStudents, fees, setSelectedFeeForPay, setIsPaymentModalOpen, setLatestReceipt } = useApp();
+  const { activeView, allStudents, fees, transactions, setSelectedFeeForPay, setIsPaymentModalOpen, setLatestReceipt } = useApp();
   const isHome = propIsHome !== undefined ? propIsHome : activeView === 'home';
-  
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [foundStudent, setFoundStudent] = useState<Student | null>(null);
+  const [foundStudentId, setFoundStudentId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+
+  // Derive student live from allStudents so feeDue updates immediately after payment
+  const foundStudent = foundStudentId
+    ? allStudents.find(s => s.id === foundStudentId) || null
+    : null;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setHasSearched(true);
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return;
+    if (!query) {
+      setFoundStudentId(null);
+      return;
+    }
 
-    const matched = allStudents.find(s => 
-      s.admissionNo.toLowerCase().includes(query) || 
+    const matched = allStudents.find(s =>
+      s.admissionNo.toLowerCase().includes(query) ||
       s.rollNo.toLowerCase().includes(query) ||
       s.name.toLowerCase().includes(query)
     );
 
-    setFoundStudent(matched || null);
+    setFoundStudentId(matched?.id || null);
   };
 
-  const studentFees = foundStudent 
-    ? fees.filter(f => f.studentId === foundStudent.id) 
+  const studentFees = foundStudent
+    ? fees.filter(f => f.studentId === foundStudent.id)
     : [];
 
   const handlePayClick = (fee: FeeItem) => {
     setSelectedFeeForPay(fee);
     setIsPaymentModalOpen(true);
+  };
+
+  const handleViewReceipt = (fee: FeeItem) => {
+    const existingTx = transactions.find(
+      t => (fee.receiptNo && t.receiptNo === fee.receiptNo) || (t.studentId === fee.studentId && t.feeTitle === fee.title)
+    );
+    if (existingTx) {
+      setLatestReceipt(existingTx);
+      return;
+    }
+    const fallbackTx: PaymentTransaction = {
+      id: `tx-view-${fee.id}`,
+      receiptNo: fee.receiptNo || `LCCS-RCP-${fee.id.toUpperCase()}`,
+      orderId: `ORD_${fee.id.toUpperCase()}`,
+      paymentId: 'VERIFIED_COUNTER',
+      studentId: fee.studentId,
+      studentName: fee.studentName,
+      admissionNo: fee.admissionNo,
+      grade: fee.grade,
+      amount: fee.amount,
+      paymentMethod: 'UPI',
+      date: fee.paidDate || 'Verified',
+      status: 'SUCCESS',
+      feeTitle: fee.title
+    };
+    setLatestReceipt(fallbackTx);
   };
 
   return (
@@ -96,22 +130,22 @@ export const QuickFeePay: React.FC<QuickFeePayProps> = ({ isHome: propIsHome }) 
             <span>Demo Students:</span>
             <button
               type="button"
-              onClick={() => { 
-                setSearchQuery('LCCS/2026/0158'); 
+              onClick={() => {
+                setSearchQuery('LCCS/2026/0158');
                 const s = allStudents.find(x => x.admissionNo === 'LCCS/2026/0158');
-                setFoundStudent(s || null);
+                setFoundStudentId(s?.id || null);
                 setHasSearched(true);
               }}
-              className="px-2.5 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-700 rounded-lg text-slate-800 font-mono text-[11px] border border-slate-300 transition"
+              className="px-2.5 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-700 rounded-lg text-slate-800 font-mono text-[11px] border border-slate-300 transition cursor-pointer"
             >
               Rohan Verma (LCCS/2026/0158)
             </button>
             <button
               type="button"
-              onClick={() => { 
-                setSearchQuery('LCCS/2026/0142'); 
+              onClick={() => {
+                setSearchQuery('LCCS/2026/0142');
                 const s = allStudents.find(x => x.admissionNo === 'LCCS/2026/0142');
-                setFoundStudent(s || null);
+                setFoundStudentId(s?.id || null);
                 setHasSearched(true);
               }}
               className="px-2.5 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-700 rounded-lg text-slate-800 font-mono text-[11px] border border-slate-300 transition"
@@ -190,11 +224,11 @@ export const QuickFeePay: React.FC<QuickFeePayProps> = ({ isHome: propIsHome }) 
 
                       {fee.status === 'PAID' ? (
                         <button
-                          disabled
-                          className="px-4 py-2 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-200 flex items-center gap-1 cursor-default"
+                          onClick={() => handleViewReceipt(fee)}
+                          className="px-4 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-300 flex items-center gap-1.5 transition cursor-pointer"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Paid</span>
+                          <Receipt className="w-3.5 h-3.5" />
+                          <span>View Receipt</span>
                         </button>
                       ) : (
                         <button

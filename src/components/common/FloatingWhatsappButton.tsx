@@ -1,124 +1,471 @@
-import React, { useState } from 'react';
-import { MessageSquare, X, Send, Sparkles, PhoneCall, CheckCircle } from 'lucide-react';
-import { SCHOOL_INFO, getReceptionistWhatsappUrl } from '../../data/mockData';
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  X, 
+  Send, 
+  Sparkles, 
+  PhoneCall, 
+  CheckCircle, 
+  RotateCcw, 
+  GraduationCap, 
+  Shield, 
+  CreditCard, 
+  Bus, 
+  Clock, 
+  Award, 
+  Bot, 
+  ExternalLink,
+  ChevronRight,
+  FileText
+} from 'lucide-react';
+import { getReceptionistWhatsappUrl } from '../../data/mockData';
+import { useApp } from '../../context/AppContext';
+import { ActiveView } from '../../types';
+import { 
+  FIXED_FAQ_LIST, 
+  FixedFaqItem, 
+  ChatMessage, 
+  AiAction, 
+  getAiResponseForQuery 
+} from '../../data/aiChatbotData';
 
 export const FloatingWhatsappButton: React.FC = () => {
+  const navigate = useNavigate();
+  const { setIsAdmissionModalOpen, setActiveView, setIsWhatsappModalOpen } = useApp();
   const [isOpen, setIsOpen] = useState(false);
   const [customMsg, setCustomMsg] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const chatBottomRef = useRef<HTMLDivElement>(null);
 
-  const quickTopics = [
-    { label: 'Admission 2026-27 Enquiry', msg: 'Hello Reception, I want to inquire about Admission for Session 2026-27 at Lal Classes Concept School.' },
-    { label: 'Sainik / RMS Entrance Batch', msg: 'Hello Reception, please share details and timings for the Sainik School / Military School entrance course.' },
-    { label: 'Fee Structure & Payment', msg: 'Hello Reception, I need information regarding school fee payment and admission charges.' },
-    { label: 'Hostel & Transport Facility', msg: 'Hello Reception, please share information about hostel facilities and bus routes.' }
+  // Initial welcome message
+  const initialMessages: ChatMessage[] = [
+    {
+      id: 'welcome-msg',
+      sender: 'ai',
+      timestamp: 'Just now',
+      richContent: {
+        title: 'Hello Sir! Welcome to School Reception Desk 🙏',
+        badge: 'Instant Assistant',
+        summary: 'How can we assist you today? Please choose your inquiry option below:',
+        points: [
+          '📝 1. Inquiry regarding Admission (Session 2026-27 for Class I to VIII)',
+          '💳 2. Inquiry regarding School Fee Structure & Online Payment',
+          '🎖️ 3. Inquiry regarding Sainik School & Military School (RMS) Batches',
+          '🚌 4. Hostel living & bus transport across Bihar Sharif'
+        ],
+        note: 'Tap an inquiry option below to chat directly with our reception counter on WhatsApp:',
+        actions: [
+          { label: '📝 Inquiry regarding Admission', type: 'whatsapp', customMessage: 'Hello Sir, I have an inquiry regarding Admission for Session 2026-27 at Lal Classes Concept School. Please guide me.' },
+          { label: '💳 Inquiry regarding Fee', type: 'whatsapp', customMessage: 'Hello Sir, I have an inquiry regarding School Fee Structure and Payment at Lal Classes Concept School. Please guide me.' },
+          { label: '💬 All WhatsApp Options', type: 'action_view', view: 'open_whatsapp_modal' }
+        ]
+      }
+    }
   ];
 
-  const handleOpenWhatsapp = (msg?: string) => {
-    const textToSend = msg || customMsg || 'Hello Reception, I have an inquiry about Lal Classes Concept School.';
-    window.open(getReceptionistWhatsappUrl(textToSend), '_blank');
-    setIsOpen(false);
+  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+
+  // Auto-scroll when messages update or typing state changes
+  useEffect(() => {
+    if (isOpen) {
+      chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isTyping, isOpen]);
+
+  // Restart conversation
+  const handleResetChat = () => {
+    setMessages(initialMessages);
+    setCustomMsg('');
+    setIsTyping(false);
+  };
+
+  // Render icon corresponding to fixed question item
+  const renderIcon = (iconName: string) => {
+    const iconClass = "w-4 h-4 text-emerald-700 shrink-0";
+    switch (iconName) {
+      case 'GraduationCap': return <GraduationCap className={iconClass} />;
+      case 'Shield': return <Shield className={iconClass} />;
+      case 'CreditCard': return <CreditCard className={iconClass} />;
+      case 'Bus': return <Bus className={iconClass} />;
+      case 'Clock': return <Clock className={iconClass} />;
+      case 'Award': return <Award className={iconClass} />;
+      case 'PhoneCall': return <PhoneCall className={iconClass} />;
+      default: return <Sparkles className={iconClass} />;
+    }
+  };
+
+  // Trigger question selection
+  const handleSelectFaq = (faq: FixedFaqItem) => {
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      sender: 'user',
+      text: faq.question,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setMessages(prev => [...prev, userMsg]);
+    setIsTyping(true);
+
+    setTimeout(() => {
+      const aiMsg: ChatMessage = {
+        id: `ai-${Date.now()}`,
+        sender: 'ai',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        richContent: faq.response
+      };
+      setMessages(prev => [...prev, aiMsg]);
+      setIsTyping(false);
+    }, 450);
+  };
+
+  // Handle custom typed input
+  const handleSendMessage = () => {
+    if (!customMsg.trim()) return;
+
+    const query = customMsg.trim();
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      sender: 'user',
+      text: query,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setMessages(prev => [...prev, userMsg]);
+    setCustomMsg('');
+    setIsTyping(true);
+
+    setTimeout(() => {
+      const response = getAiResponseForQuery(query);
+      const aiMsg: ChatMessage = {
+        id: `ai-${Date.now()}`,
+        sender: 'ai',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        richContent: response
+      };
+      setMessages(prev => [...prev, aiMsg]);
+      setIsTyping(false);
+    }, 500);
+  };
+
+  // Handle Action Button Clicks
+  const handleActionClick = (action: AiAction) => {
+    switch (action.type) {
+      case 'admission_modal':
+        setIsAdmissionModalOpen(true);
+        break;
+      case 'action_view':
+        if (action.view === 'open_whatsapp_modal') {
+          setIsWhatsappModalOpen(true);
+        } else if (action.view) {
+          const routeMap: Record<string, string> = {
+            home: '/',
+            about: '/about',
+            courses: '/courses',
+            admissions: '/admissions',
+            results: '/results',
+            downloads: '/downloads',
+            notices: '/notices',
+            gallery: '/gallery',
+            complain: '/complain',
+            contact: '/contact',
+            'quick-fee': '/quick-fee',
+            'student-portal': '/portal'
+          };
+          setActiveView(action.view as ActiveView);
+          const targetPath = routeMap[action.view] || '/';
+          navigate(targetPath);
+          setIsOpen(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        break;
+      case 'whatsapp':
+        window.open(getReceptionistWhatsappUrl(action.customMessage), '_blank');
+        break;
+      case 'call':
+        window.open(action.phone ? `tel:${action.phone}` : 'tel:+918969940709', '_self');
+        break;
+      case 'download':
+        if (action.url) {
+          window.open(action.url, '_blank');
+        }
+        break;
+      default:
+        break;
+    }
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end select-none">
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end select-none font-sans">
       
       {/* Quick Chat Popup Card */}
       {isOpen && (
-        <div className="mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="mb-3 w-[92vw] sm:w-[420px] max-w-[420px] h-[580px] max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-200">
           
-          {/* Card Header (WhatsApp Green Theme) */}
-          <div className="bg-[#075E54] text-white p-4 relative">
-            <button
-              onClick={() => setIsOpen(false)}
-              className="absolute top-3.5 right-3.5 p-1 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          {/* Card Header (WhatsApp Deep Emerald Green) */}
+          <div className="bg-[#075E54] text-white p-3.5 sm:p-4 relative shrink-0 shadow-md">
+            
+            {/* Header Action Controls */}
+            <div className="absolute top-3.5 right-3.5 flex items-center gap-1">
+              <button
+                onClick={handleResetChat}
+                className="p-1.5 text-emerald-100 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
+                title="Restart conversation"
+                aria-label="Restart conversation"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="p-1.5 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
+                aria-label="Close"
+                title="Close chat"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-3 pr-16">
               <div className="relative">
-                <div className="w-12 h-12 rounded-full bg-emerald-50 border-2 border-emerald-300 flex items-center justify-center text-emerald-800 font-black shadow-md overflow-hidden">
+                <div className="w-11 h-11 rounded-full bg-emerald-50 border-2 border-emerald-300 flex items-center justify-center text-emerald-800 font-black shadow-md overflow-hidden">
                   <img 
-                    src="/live-assets/logo.png" 
+                    src="/live-assets/logo.webp" 
                     alt="Lal Classes" 
-                    className="w-10 h-10 object-contain"
+                    className="w-9 h-9 object-contain"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
                     }}
                   />
-                  <span className="text-sm font-black">LC</span>
+                  <span className="text-xs font-black">LC</span>
                 </div>
-                <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-white rounded-full"></span>
+                {/* Active green beacon */}
+                <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-400 border-2 border-[#075E54] rounded-full"></span>
               </div>
 
               <div>
                 <h4 className="font-bold text-sm text-white font-['Outfit'] flex items-center gap-1.5">
-                  <span>School Reception Desk</span>
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>School Reception AI Desk</span>
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-300 fill-emerald-300/20" />
                 </h4>
-                <p className="text-[11px] text-emerald-100 font-medium">
-                  Lal Classes Concept School
+                <p className="text-[11px] text-emerald-100 font-medium leading-tight">
+                  Lal Classes Concept School • 24x7 Assistant
                 </p>
-                <p className="text-[11px] text-amber-200 font-bold">
+                <p className="text-[11px] text-amber-200 font-bold mt-0.5">
                   WhatsApp: +91 8969940709
                 </p>
               </div>
             </div>
 
-            <p className="text-[11px] text-emerald-100/90 mt-2 bg-emerald-900/40 px-2.5 py-1 rounded">
-              ⚡ Typically replies in minutes • 07:00 AM - 08:00 PM
-            </p>
+            {/* Quick Banner */}
+            <div className="mt-2.5 bg-emerald-900/50 backdrop-blur-xs px-2.5 py-1 rounded-lg flex items-center justify-between text-[11px] text-emerald-100/95 font-medium border border-emerald-700/40">
+              <span className="flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-amber-300" /> Instant AI Answers Available
+              </span>
+              <span className="text-emerald-200 text-[10px]">
+                Desk: 07:00 AM – 08:00 PM
+              </span>
+            </div>
           </div>
 
-          {/* Quick Chat Body */}
-          <div className="p-4 bg-slate-50 space-y-3">
-            <p className="text-xs font-semibold text-slate-700">
-              Select an inquiry topic or type below to connect with our Receptionist:
-            </p>
+          {/* Chat Messages Body Area */}
+          <div className="flex-1 p-3.5 overflow-y-auto bg-slate-100 space-y-3.5 text-xs text-slate-800 scroll-smooth">
+            
+            {/* Messages Loop */}
+            {messages.map((msg, index) => (
+              <div 
+                key={msg.id} 
+                ref={index === messages.length - 1 ? chatBottomRef : undefined}
+                className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'} space-y-1`}
+              >
+                {/* User Message Bubble */}
+                {msg.sender === 'user' ? (
+                  <div className="max-w-[85%] bg-[#075E54] text-white px-3.5 py-2.5 rounded-2xl rounded-tr-xs shadow-md">
+                    <p className="text-xs font-medium leading-relaxed">{msg.text}</p>
+                    <span className="block text-[10px] text-emerald-200/80 text-right mt-1">
+                      {msg.timestamp}
+                    </span>
+                  </div>
+                ) : (
+                  /* AI Response Bubble */
+                  <div className="max-w-[96%] bg-white rounded-2xl rounded-tl-xs p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+                    
+                    {/* Header of AI message */}
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800">
+                          <Bot className="w-3 h-3" />
+                        </div>
+                        <span className="font-bold text-[11px] text-slate-900">
+                          Reception AI Desk
+                        </span>
+                      </div>
+                      {msg.richContent?.badge && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          {msg.richContent.badge}
+                        </span>
+                      )}
+                    </div>
 
-            <div className="space-y-1.5">
-              {quickTopics.map((topic, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleOpenWhatsapp(topic.msg)}
-                  className="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 text-xs font-medium text-slate-800 hover:text-emerald-900 transition flex items-center justify-between group shadow-2xs cursor-pointer"
-                >
-                  <span className="line-clamp-1">{topic.label}</span>
-                  <Send className="w-3 h-3 text-slate-400 group-hover:text-emerald-600 shrink-0 ml-2" />
-                </button>
-              ))}
-            </div>
+                    {/* Title & Summary */}
+                    {msg.richContent?.title && (
+                      <h5 className="font-bold text-xs text-slate-900 font-['Outfit'] text-emerald-950">
+                        {msg.richContent.title}
+                      </h5>
+                    )}
+                    {msg.richContent?.summary && (
+                      <p className="text-[11.5px] text-slate-600 leading-relaxed">
+                        {msg.richContent.summary}
+                      </p>
+                    )}
 
-            {/* Custom Input */}
-            <div className="pt-2">
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  placeholder="Type your question..."
-                  value={customMsg}
-                  onChange={(e) => setCustomMsg(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleOpenWhatsapp();
-                  }}
-                  className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
-                />
-                <button
-                  onClick={() => handleOpenWhatsapp()}
-                  className="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs shadow-md transition flex items-center gap-1 cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                </button>
+                    {/* Bullet Points */}
+                    {msg.richContent?.points && msg.richContent.points.length > 0 && (
+                      <div className="space-y-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        {msg.richContent.points.map((pt, pIdx) => (
+                          <div key={pIdx} className="flex items-start gap-1.5 text-[11px] text-slate-700 leading-snug">
+                            <span className="text-emerald-600 font-bold shrink-0 mt-0.5">•</span>
+                            <span>{pt}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Helper Note */}
+                    {msg.richContent?.note && (
+                      <p className="text-[10.5px] text-slate-500 italic bg-amber-50/60 p-2 rounded-lg border border-amber-100/70">
+                        💡 {msg.richContent.note}
+                      </p>
+                    )}
+
+                    {/* Interactive Action Buttons */}
+                    {msg.richContent?.actions && msg.richContent.actions.length > 0 && (
+                      <div className="pt-1 flex flex-wrap gap-1.5">
+                        {msg.richContent.actions.map((act, aIdx) => (
+                          <button
+                            key={aIdx}
+                            onClick={() => handleActionClick(act)}
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-bold transition flex items-center gap-1 shadow-2xs hover:shadow cursor-pointer active:scale-98"
+                          >
+                            <span>{act.label}</span>
+                            <ExternalLink className="w-2.5 h-2.5 text-emerald-700" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <span className="block text-[9.5px] text-slate-400 text-right pt-0.5">
+                      {msg.timestamp}
+                    </span>
+                  </div>
+                )}
               </div>
-            </div>
+            ))}
+
+            {/* AI Typing Indicator */}
+            {isTyping && (
+              <div 
+                ref={chatBottomRef}
+                className="flex items-center space-x-2 bg-white px-3 py-2 rounded-2xl rounded-tl-xs border border-slate-200 shadow-2xs w-fit"
+              >
+                <Bot className="w-3.5 h-3.5 text-emerald-700 animate-pulse" />
+                <div className="flex space-x-1">
+                  <div className="w-1.5 h-1.5 bg-emerald-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                  <div className="w-1.5 h-1.5 bg-emerald-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                  <div className="w-1.5 h-1.5 bg-emerald-600 rounded-full animate-bounce"></div>
+                </div>
+                <span className="text-[10px] text-slate-500 font-medium ml-1">AI Receptionist is preparing response...</span>
+              </div>
+            )}
+
+            {/* Initial Menu View when chat just started */}
+            {messages.length <= 1 && (
+              <div className="pt-1 space-y-1.5">
+                <div className="flex items-center justify-between pb-1">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-emerald-600" />
+                    Quick Inquiry Topics:
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-medium">Tap to ask</span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-1.5">
+                  {FIXED_FAQ_LIST.map((faq) => (
+                    <button
+                      key={faq.id}
+                      onClick={() => handleSelectFaq(faq)}
+                      disabled={isTyping}
+                      className="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 text-xs font-semibold text-slate-800 hover:text-emerald-950 transition flex items-center justify-between group shadow-2xs cursor-pointer active:scale-98 disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-2">
+                        {renderIcon(faq.icon)}
+                        <span className="line-clamp-1">{faq.shortLabel}</span>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Follow-up suggestions when conversation is in progress */}
+            {messages.length > 1 && !isTyping && (
+              <div className="pt-2">
+                <p className="text-[10.5px] font-bold text-slate-500 mb-1.5 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-500" /> Ask another question:
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {FIXED_FAQ_LIST.map((faq) => (
+                    <button
+                      key={faq.id}
+                      onClick={() => handleSelectFaq(faq)}
+                      className="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-700 hover:text-emerald-900 transition shadow-2xs cursor-pointer active:scale-95 flex items-center gap-1"
+                    >
+                      {renderIcon(faq.icon)}
+                      <span>{faq.shortLabel.split('&')[0].trim()}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
           </div>
 
-          {/* Footer Ribbon */}
-          <div className="px-4 py-2 bg-slate-100 border-t border-slate-200 text-center">
-            <span className="text-[10px] text-slate-500 font-medium">
-              Direct Reception Number: <b className="text-slate-800">+91 8969940709</b>
-            </span>
+          {/* Bottom Chat Input Form */}
+          <div className="p-3 bg-white border-t border-slate-200 shrink-0">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                placeholder="Type your question here (e.g. fee, admission)..."
+                value={customMsg}
+                onChange={(e) => setCustomMsg(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSendMessage();
+                }}
+                disabled={isTyping}
+                className="flex-1 bg-slate-50 border border-slate-300 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-hidden disabled:bg-slate-100"
+              />
+              <button
+                onClick={handleSendMessage}
+                disabled={!customMsg.trim() || isTyping}
+                className="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba59] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs shadow-md transition flex items-center justify-center cursor-pointer active:scale-95"
+                title="Send query"
+                aria-label="Send query"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Direct WhatsApp Callout ribbon */}
+            <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500 pt-1.5 border-t border-slate-100">
+              <span className="flex items-center gap-1">
+                Helpline: <b className="text-slate-800">+91 8969940709</b>
+              </span>
+              <button
+                onClick={() => setIsWhatsappModalOpen(true)}
+                className="text-emerald-700 hover:text-emerald-800 font-bold hover:underline flex items-center gap-0.5 cursor-pointer"
+              >
+                Choose Inquiry Option ↗
+              </button>
+            </div>
           </div>
 
         </div>
@@ -127,9 +474,9 @@ export const FloatingWhatsappButton: React.FC = () => {
       {/* Floating Main Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-2xl hover:shadow-emerald-500/30 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border-2 border-white"
-        aria-label="Chat on WhatsApp with Receptionist"
-        title="Chat with Receptionist (+91 8969940709)"
+        className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-2xl hover:shadow-emerald-500/40 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border-2 border-white"
+        aria-label="Open AI School Reception Desk"
+        title="Open AI Reception Desk & WhatsApp (+91 8969940709)"
       >
         {/* Pulsing ping badge */}
         <span className="absolute -top-1 -right-1 flex h-4 w-4">
@@ -146,11 +493,11 @@ export const FloatingWhatsappButton: React.FC = () => {
         </svg>
 
         <div className="flex flex-col text-left">
-          <span className="text-[10px] uppercase font-black tracking-wider text-emerald-100 leading-none">
-            Reception Desk
+          <span className="text-[10px] uppercase font-black tracking-wider text-emerald-100 leading-none flex items-center gap-1">
+            <Sparkles className="w-2.5 h-2.5 text-amber-300" /> AI Reception Desk
           </span>
           <span className="text-xs font-black tracking-tight leading-none mt-0.5">
-            WhatsApp Help
+            Instant Help & WhatsApp
           </span>
         </div>
       </button>

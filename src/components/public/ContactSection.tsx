@@ -14,7 +14,7 @@ import {
 import { SCHOOL_INFO, getReceptionistWhatsappUrl } from '../../data/mockData';
 
 export const ContactSection: React.FC = () => {
-  const { showToast } = useApp();
+  const { submitContactMessage } = useApp();
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -28,8 +28,8 @@ export const ContactSection: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    submitContactMessage(formData);
     setIsSent(true);
-    showToast('Your message has been sent to Lal Classes Administration!');
     setTimeout(() => {
       setIsSent(false);
       setFormData({
@@ -53,7 +53,7 @@ Message: ${formData.message || 'I want more information about Lal Classes Concep
   };
 
   return (
-    <div className="bg-slate-50 py-10 lg:py-14">
+    <div id="contact-section" className="bg-slate-50 py-10 lg:py-14 scroll-mt-16">
       <div className="w-[94%] lg:w-[85%] mx-auto px-2 sm:px-4 lg:px-6 space-y-10">
         
         {/* Header matching Contact.aspx */}
@@ -173,13 +173,24 @@ Message: ${formData.message || 'I want more information about Lal Classes Concep
                 <span>Campus Location Map</span>
                 <span>Bihar Sharif (Nalanda)</span>
               </div>
-              <div className="h-56 w-full bg-slate-200 relative">
+              <div className="h-64 w-full bg-slate-200 relative">
                 <iframe
                   title="Lal Classes Concept School Map"
-                  src="https://maps.google.com/maps?q=Bihar%20Sharif%20Chhoti%20Pahari&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  src="https://maps.google.com/maps?q=Lal+Classes+Concept+School+Musadpur+Chhoti+Pahari+Road+Bihar+Sharif+Nalanda&t=&z=15&ie=UTF8&iwloc=&output=embed"
                   className="w-full h-full border-0"
                   loading="lazy"
                 ></iframe>
+              </div>
+              <div className="p-3 bg-slate-50 border-t border-slate-200 text-center">
+                <a
+                  href="https://maps.google.com/?q=Lal+Classes+Concept+School+Musadpur+Chhoti+Pahari+Road+Bihar+Sharif+Nalanda"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-red-800 hover:text-red-950 transition cursor-pointer"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-red-600" />
+                  <span>Open in Google Maps / Get Directions →</span>
+                </a>
               </div>
             </div>
 

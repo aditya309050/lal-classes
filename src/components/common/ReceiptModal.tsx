@@ -76,7 +76,7 @@ Date: ${latestReceipt.date}`
             <div className="flex justify-between items-start">
               <div className="flex items-center space-x-4">
                 <img 
-                  src="/live-assets/logo.png" 
+                  src="/live-assets/logo.webp" 
                   alt="Lal Classes Concept School" 
                   className="w-16 h-16 object-contain"
                 />

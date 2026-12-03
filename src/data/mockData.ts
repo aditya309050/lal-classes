@@ -36,7 +36,7 @@ export const SCHOOL_INFO = {
 };
 
 export const getReceptionistWhatsappUrl = (customMessage?: string): string => {
-  const defaultMsg = 'Hello Lal Classes Reception, I have an inquiry regarding admission and courses.';
+  const defaultMsg = 'Hello Sir, I have an inquiry regarding Admission and Fee at Lal Classes Concept School. Please guide me.';
   const msg = encodeURIComponent(customMessage || defaultMsg);
   return `https://wa.me/918969940709?text=${msg}`;
 };
@@ -288,57 +288,57 @@ export const DOWNLOADS_DATA: DownloadItem[] = [
     fileType: 'PDF',
     fileSize: '237 KB',
     fileUrl: '/live-assets/Admission_Form.pdf',
-    previewUrl: '/live-assets/AdmissionNotice_2026.jpg',
+    previewUrl: '/live-assets/AdmissionNotice_2026.webp',
     description: 'Official printable PDF admission registration application form for Lal Classes Concept School. Download, print, fill, and submit at administrative counter.'
   },
   {
     id: 'dl-2',
     title: 'Syllabus for Entrance Test - Learner Class III',
     category: 'Entrance Syllabus',
-    fileType: 'JPG',
-    fileSize: '487 KB',
-    fileUrl: '/live-assets/CLASS-III.jpg',
-    previewUrl: '/live-assets/CLASS-III.jpg',
+    fileType: 'WEBP',
+    fileSize: '204 KB',
+    fileUrl: '/live-assets/CLASS-III.webp',
+    previewUrl: '/live-assets/CLASS-III.webp',
     description: 'Official comprehensive subject-wise entrance test syllabus and mark distribution for students aspiring for Learner Class III admission.'
   },
   {
     id: 'dl-3',
     title: 'Syllabus for Entrance Test - Junior Foundation Class IV',
     category: 'Entrance Syllabus',
-    fileType: 'JPG',
-    fileSize: '603 KB',
-    fileUrl: '/live-assets/CLASS-IV.jpg',
-    previewUrl: '/live-assets/CLASS-IV.jpg',
+    fileType: 'WEBP',
+    fileSize: '368 KB',
+    fileUrl: '/live-assets/CLASS-IV.webp',
+    previewUrl: '/live-assets/CLASS-IV.webp',
     description: 'Detailed syllabus covering Mathematics, English, Hindi, and Environmental Studies for Junior Foundation Class IV entrance test.'
   },
   {
     id: 'dl-4',
     title: 'Syllabus for Entrance Test - Target Class V (Sainik & Military)',
     category: 'Entrance Syllabus',
-    fileType: 'JPG',
-    fileSize: '503 KB',
-    fileUrl: '/live-assets/CLASS-V.jpg',
-    previewUrl: '/live-assets/CLASS-V.jpg',
+    fileType: 'WEBP',
+    fileSize: '213 KB',
+    fileUrl: '/live-assets/CLASS-V.webp',
+    previewUrl: '/live-assets/CLASS-V.webp',
     description: 'Complete rigorous syllabus guidelines for Target Class V competitive preparation, designed for Sainik School, Military School (RMS), and R.K. Mission.'
   },
   {
     id: 'dl-5',
     title: 'Official Admission Notification Notice Poster 2026-27',
     category: 'Notice/Brochure',
-    fileType: 'JPG',
-    fileSize: '665 KB',
-    fileUrl: '/live-assets/AdmissionNotice_2026.jpg',
-    previewUrl: '/live-assets/AdmissionNotice_2026.jpg',
+    fileType: 'WEBP',
+    fileSize: '275 KB',
+    fileUrl: '/live-assets/AdmissionNotice_2026.webp',
+    previewUrl: '/live-assets/AdmissionNotice_2026.webp',
     description: 'Full official poster notification highlighting entrance dates, admission guidelines, and registration periods.'
   },
   {
     id: 'dl-6',
     title: 'Official Entrance Exam Result Sheet 2026 (Class III, IV, V)',
     category: 'Notice/Brochure',
-    fileType: 'JPG',
-    fileSize: '611 KB',
-    fileUrl: '/live-assets/Results_2026.jpeg',
-    previewUrl: '/live-assets/Results_2026.jpeg',
+    fileType: 'WEBP',
+    fileSize: '261 KB',
+    fileUrl: '/live-assets/Results_2026.webp',
+    previewUrl: '/live-assets/Results_2026.webp',
     description: 'Verified official scanned declaration of results for all candidate batches of Entrance Test 2026.'
   }
 ];
@@ -348,7 +348,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-1',
     title: 'Annual Cultural Programme Celebration',
     category: 'Cultural',
-    imageUrl: '/live-assets/071221032056.jpg',
+    imageUrl: '/live-assets/071221032056.webp',
     caption: 'Students demonstrating vibrant cultural performances and talent at Lal Classes auditorium.',
     date: 'December 2021 / Annual Fest'
   },
@@ -356,7 +356,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-2',
     title: 'Grand Saraswati Puja & Vedic Hawan',
     category: 'Celebration',
-    imageUrl: '/live-assets/271121032743.jpg',
+    imageUrl: '/live-assets/271121032743.webp',
     caption: 'Faculty and students invoking the blessings of Goddess Saraswati for academic excellence and wisdom.',
     date: 'Basant Panchami Festivity'
   },
@@ -364,7 +364,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-3',
     title: 'Director Sir Devendra Prasad with Merit Achievers',
     category: 'Leadership',
-    imageUrl: '/live-assets/271121030029.jpg',
+    imageUrl: '/live-assets/271121030029.webp',
     caption: 'Principal & Director Devendra Prasad (Devi Lal) felicitating top-ranking scholars in the campus.',
     date: 'Merit Award Ceremony'
   },
@@ -372,7 +372,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-4',
     title: 'Lal Classes Concept School Campus View',
     category: 'Campus',
-    imageUrl: '/live-assets/071221031623.jpg',
+    imageUrl: '/live-assets/071221031623.webp',
     caption: 'Clean, spacious, and dedicated academic complex at Musadpur, Chhoti Pahari Road, Bihar Sharif.',
     date: 'Campus Infrastructure'
   },
@@ -380,7 +380,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-5',
     title: 'Traditional Folk Dance & Drama Performance',
     category: 'Cultural',
-    imageUrl: '/live-assets/271121034039.jpg',
+    imageUrl: '/live-assets/271121034039.webp',
     caption: 'Rich traditional cultural showcase fostering appreciation for regional Indian heritage.',
     date: 'Annual Function'
   },
@@ -388,7 +388,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-6',
     title: 'Classroom & Study Sessions',
     category: 'Campus',
-    imageUrl: '/live-assets/271121034423.jpg',
+    imageUrl: '/live-assets/271121034423.webp',
     caption: 'Engaged pupils immersed in conceptual problem-solving under expert faculty guidance.',
     date: 'Academic Hours'
   },
@@ -396,7 +396,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-7',
     title: 'Patriotic Songs & Group Chorus',
     category: 'Cultural',
-    imageUrl: '/live-assets/271121034155.jpg',
+    imageUrl: '/live-assets/271121034155.webp',
     caption: 'Inspiring patriotic melodies performed by Junior Wing choir.',
     date: 'National Celebration'
   },
@@ -404,7 +404,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-8',
     title: 'Young Performers on Stage',
     category: 'Cultural',
-    imageUrl: '/live-assets/271121025859.jpg',
+    imageUrl: '/live-assets/271121025859.webp',
     caption: 'Budding learners shining on stage with confident drama and recitation presentations.',
     date: 'Cultural Event'
   },
@@ -412,7 +412,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'gal-9',
     title: 'Modern Academic Building & Administrative Block',
     category: 'Campus',
-    imageUrl: '/live-assets/040425040242.jpg',
+    imageUrl: '/live-assets/040425040242.webp',
     caption: 'Administrative counter, principal office, and well-equipped concept training classrooms.',
     date: 'Campus Block'
   }
@@ -435,8 +435,8 @@ Important Dates:
 
 Forms can be downloaded online or collected directly from the school counter at Musadpur, Chhoti Pahari Road, Bihar Sharif.`,
     important: true,
-    fileUrl: '/live-assets/AdmissionNotice_2026.jpg',
-    attachmentName: 'AdmissionNotice_2026.jpg'
+    fileUrl: '/live-assets/AdmissionNotice_2026.webp',
+    attachmentName: 'AdmissionNotice_2026.webp'
   },
   {
     id: 'not-2',
@@ -454,8 +454,8 @@ Parents of selected candidates are requested to complete the admission formaliti
 
 Waitlisted candidates will be notified from 24th February 2026 depending on vacant seat availability.`,
     important: true,
-    fileUrl: '/live-assets/Results_2026.jpeg',
-    attachmentName: 'Results_2026.jpeg'
+    fileUrl: '/live-assets/Results_2026.webp',
+    attachmentName: 'Results_2026.webp'
   },
   {
     id: 'not-3',
@@ -465,8 +465,8 @@ Waitlisted candidates will be notified from 24th February 2026 depending on vaca
     summary: 'Detailed subject-wise syllabus guidelines for the upcoming competitive entrance examination are available for download.',
     content: `Students preparing for the entrance examination can download the official syllabi for Class III (Learner batch), Class IV (Junior Foundation batch), and Class V (Target batch). The test assesses conceptual clarity in Mathematics, Language comprehension, Science, and Mental Ability.`,
     important: false,
-    fileUrl: '/live-assets/CLASS-III.jpg',
-    attachmentName: 'CLASS-III.jpg'
+    fileUrl: '/live-assets/CLASS-III.webp',
+    attachmentName: 'CLASS-III.webp'
   },
   {
     id: 'not-4',
@@ -516,7 +516,7 @@ export const INITIAL_TEACHERS: Teacher[] = [
     qualification: 'M.Sc (Mathematics), B.Ed, Veteran Competitive Pedagogue',
     experience: '22+ Years in IIT/PMT Foundation & Sainik/Military Entrance Preparation',
     phone: '+91-9304222662',
-    photo: '/live-assets/dir-photo.png'
+    photo: '/live-assets/dir-photo.webp'
   },
   {
     id: 't-2',
@@ -561,7 +561,7 @@ export const INITIAL_STUDENTS: Student[] = [
     name: 'Adarsh Raj',
     gender: 'Male',
     dob: '2014-06-12',
-    grade: 'Class 5',
+    grade: 'Class V',
     section: 'Target Foundation',
     parentName: 'Sunil Kumar',
     parentPhone: '+91 93042 22662',
@@ -582,7 +582,7 @@ export const INITIAL_STUDENTS: Student[] = [
     name: 'Rohan Verma',
     gender: 'Male',
     dob: '2015-08-20',
-    grade: 'Class 4',
+    grade: 'Class IV',
     section: 'Junior Foundation',
     parentName: 'Rakesh Verma',
     parentPhone: '+91 94318 72110',
@@ -603,7 +603,7 @@ export const INITIAL_STUDENTS: Student[] = [
     name: 'Shreya Patel',
     gender: 'Female',
     dob: '2016-03-15',
-    grade: 'Class 3',
+    grade: 'Class III',
     section: 'Learner Batch',
     parentName: 'Santosh Patel',
     parentPhone: '+91 98350 44556',

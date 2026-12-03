@@ -25,9 +25,15 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ isHome: propIsHo
   const isHome = propIsHome !== undefined ? propIsHome : activeView === 'home';
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedClassFilter, setSelectedClassFilter] = useState<'ALL' | 'Class III' | 'Class IV' | 'Class V'>('ALL');
+  const [selectedClassFilter, setSelectedClassFilter] = useState<string>('ALL');
   const [searchedRecord, setSearchedRecord] = useState<EntranceResultRecord | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+
+  // Dynamically build available class tabs (always keeping Class I - VIII order)
+  const classOrder = ['Class I', 'Class II', 'Class III', 'Class IV', 'Class V', 'Class VI', 'Class VII', 'Class VIII'];
+  const availableClasses = Array.from(new Set(entranceResults.map(r => r.classLevel))).sort(
+    (a, b) => (classOrder.indexOf(a) === -1 ? 99 : classOrder.indexOf(a)) - (classOrder.indexOf(b) === -1 ? 99 : classOrder.indexOf(b))
+  );
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,12 +54,23 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ isHome: propIsHo
     return r.classLevel === selectedClassFilter;
   });
 
+  // Group records class-wise for clean class-wise sections
+  const groupedByClass = availableClasses
+    .filter(cls => selectedClassFilter === 'ALL' || cls === selectedClassFilter)
+    .map(cls => ({
+      classLevel: cls,
+      records: filteredRecords
+        .filter(r => r.classLevel === cls)
+        .sort((a, b) => a.rank - b.rank),
+    }))
+    .filter(group => group.records.length > 0);
+
   const printScorecard = () => {
     window.print();
   };
 
   return (
-    <div className="bg-slate-50 py-10 lg:py-14">
+    <div id="results-section" className="bg-slate-50 py-10 lg:py-14 scroll-mt-16">
       <div className="w-[94%] lg:w-[85%] mx-auto px-2 sm:px-4 lg:px-6 space-y-10">
         
         {/* Header matching Result.aspx */}
@@ -228,7 +245,7 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ isHome: propIsHo
                 <h3 className="font-black text-sm text-slate-900 font-['Outfit']">Official Results 2026 Sheet</h3>
               </div>
               <button
-                onClick={() => openLightbox('/live-assets/Results_2026.jpeg', 'Official Scanned Result Sheet 2026')}
+                onClick={() => openLightbox('/live-assets/Results_2026.webp', 'Official Scanned Result Sheet 2026')}
                 className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
               >
                 <ZoomIn className="w-3.5 h-3.5" /> Full Zoom
@@ -236,11 +253,11 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ isHome: propIsHo
             </div>
 
             <div 
-              onClick={() => openLightbox('/live-assets/Results_2026.jpeg', 'Official Scanned Result Sheet 2026')}
+              onClick={() => openLightbox('/live-assets/Results_2026.webp', 'Official Scanned Result Sheet 2026')}
               className="relative cursor-pointer group rounded-xl overflow-hidden border border-slate-200 bg-slate-900"
             >
               <img 
-                src="/live-assets/Results_2026.jpeg" 
+                src="/live-assets/Results_2026.webp" 
                 alt="Entrance Exam Result 2026 Sheet"
                 className="w-full h-auto max-h-[380px] object-contain group-hover:scale-102 transition duration-300"
               />
@@ -257,14 +274,14 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ isHome: propIsHo
 
             <div className="pt-2 flex items-center justify-center gap-3">
               <a
-                href="/live-assets/Results_2026.jpeg"
+                href="/live-assets/Results_2026.webp"
                 download
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-lg text-xs flex items-center gap-1.5 transition"
               >
                 <Download className="w-3.5 h-3.5" /> Download Sheet
               </a>
               <button
-                onClick={() => openLightbox('/live-assets/Results_2026.jpeg', 'Official Scanned Result Sheet 2026')}
+                onClick={() => openLightbox('/live-assets/Results_2026.webp', 'Official Scanned Result Sheet 2026')}
                 className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white font-bold rounded-lg text-xs transition"
               >
                 View Fullscreen
@@ -286,69 +303,84 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ isHome: propIsHo
               </p>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl">
-              {(['ALL', 'Class III', 'Class IV', 'Class V'] as const).map((tab) => (
+            {/* Class-Wise Filter Tabs */}
+            <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+              {(['ALL', ...availableClasses]).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setSelectedClassFilter(tab)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     selectedClassFilter === tab
                       ? 'bg-red-700 text-white shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {tab}
+                  {tab === 'ALL' ? 'All Classes' : tab}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-slate-100 text-slate-700 font-black uppercase text-xs border-b border-slate-200">
-                  <th className="py-3 px-3">Roll No</th>
-                  <th className="py-3 px-3">Candidate Name</th>
-                  <th className="py-3 px-3">Father's Name</th>
-                  <th className="py-3 px-3">Class</th>
-                  <th className="py-3 px-3">Score</th>
-                  <th className="py-3 px-3">Rank</th>
-                  <th className="py-3 px-3">Status</th>
-                  <th className="py-3 px-3 text-right">Admission Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
-                {filteredRecords.map((rec) => (
-                  <tr key={rec.rollNo} className="hover:bg-slate-50 transition">
-                    <td className="py-3 px-3 font-mono font-bold text-red-700">{rec.rollNo}</td>
-                    <td className="py-3 px-3 font-bold text-slate-900">{rec.studentName}</td>
-                    <td className="py-3 px-3 text-slate-600">{rec.fatherName}</td>
-                    <td className="py-3 px-3">
-                      <span className="bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-semibold text-xs">
-                        {rec.classLevel}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 font-bold text-slate-800">
-                      {rec.marksObtained}/{rec.totalMarks} ({rec.percentage}%)
-                    </td>
-                    <td className="py-3 px-3 font-bold text-amber-700">#{rec.rank}</td>
-                    <td className="py-3 px-3">
-                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
-                        rec.status === 'QUALIFIED'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {rec.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 text-right text-slate-600 font-semibold">
-                      {rec.admissionDate}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="space-y-6">
+            {groupedByClass.map((group) => (
+              <div key={group.classLevel} className="space-y-2">
+                <div className="flex items-center justify-between bg-red-50/80 border border-red-200 px-4 py-2 rounded-xl">
+                  <h4 className="font-black text-sm text-red-900 font-['Outfit'] uppercase tracking-wide">
+                    {group.classLevel} — Merit List
+                  </h4>
+                  <span className="text-[11px] font-bold text-red-700 bg-white px-2.5 py-0.5 rounded-full border border-red-200">
+                    {group.records.length} Candidate{group.records.length > 1 ? 's' : ''}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr className="bg-slate-100 text-slate-700 font-black uppercase text-xs border-b border-slate-200">
+                        <th className="py-3 px-3">Roll No</th>
+                        <th className="py-3 px-3">Candidate Name</th>
+                        <th className="py-3 px-3">Father's Name</th>
+                        <th className="py-3 px-3">Class</th>
+                        <th className="py-3 px-3">Score</th>
+                        <th className="py-3 px-3">Rank</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-3 text-right">Admission Date</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-medium">
+                      {group.records.map((rec) => (
+                        <tr key={rec.rollNo} className="hover:bg-slate-50 transition">
+                          <td className="py-3 px-3 font-mono font-bold text-red-700">{rec.rollNo}</td>
+                          <td className="py-3 px-3 font-bold text-slate-900">{rec.studentName}</td>
+                          <td className="py-3 px-3 text-slate-600">{rec.fatherName}</td>
+                          <td className="py-3 px-3">
+                            <span className="bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-semibold text-xs">
+                              {rec.classLevel}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 font-bold text-slate-800">
+                            {rec.marksObtained}/{rec.totalMarks} ({rec.percentage}%)
+                          </td>
+                          <td className="py-3 px-3 font-bold text-amber-700">#{rec.rank}</td>
+                          <td className="py-3 px-3">
+                            <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
+                              rec.status === 'QUALIFIED'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {rec.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-right text-slate-600 font-semibold">
+                            {rec.admissionDate}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 

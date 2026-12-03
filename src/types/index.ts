@@ -61,7 +61,7 @@ export interface DownloadItem {
   id: string;
   title: string;
   category: 'Admission Form' | 'Entrance Syllabus' | 'Sample Paper' | 'Notice/Brochure';
-  fileType: 'PDF' | 'JPG';
+  fileType: 'PDF' | 'JPG' | 'WEBP';
   fileSize: string;
   fileUrl: string;
   previewUrl: string;
@@ -169,4 +169,27 @@ export interface AdmissionApplication {
   address: string;
   appliedDate: string;
   status: 'SUBMITTED' | 'VERIFIED' | 'ADMITTED';
+}
+
+export interface ContactMessage {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  submittedAt: string;
+  status: 'NEW' | 'REPLIED';
+}
+
+export interface LeaveRequest {
+  id: string;
+  studentId: string;
+  studentName: string;
+  admissionNo: string;
+  grade: string;
+  days: number;
+  reason: string;
+  submittedAt: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
 }
