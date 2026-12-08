@@ -1,20 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import { 
-  Play, 
-  Volume2, 
-  VolumeX, 
-  Download, 
-  CheckCircle2, 
-  Phone,
-  FileText,
-  Video,
-  Award,
-  Sparkles,
-  ExternalLink,
-  X
-} from 'lucide-react';
+import { Download } from 'lucide-react';
 import { SCHOOL_INFO } from '../../data/mockData';
 
 export const Hero: React.FC = () => {
@@ -25,10 +12,6 @@ export const Hero: React.FC = () => {
     setIsWhatsappModalOpen,
     openLightbox 
   } = useApp();
-
-  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
-  const [videoError, setVideoError] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
 
   return (
     <section id="hero-section" className="relative w-full overflow-hidden bg-[#700000] text-white">
@@ -185,14 +168,6 @@ export const Hero: React.FC = () => {
           </div>
 
           <div className="flex items-center space-x-3 text-xs">
-            <button
-              onClick={() => setIsVideoModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold transition border border-white/20"
-            >
-              <Video className="w-3.5 h-3.5 text-[#FFE500]" />
-              <span>Campus Video Tour</span>
-            </button>
-
             <a
               href="/live-assets/Admission_Form.pdf"
               download
@@ -205,55 +180,6 @@ export const Hero: React.FC = () => {
 
         </div>
       </div>
-
-      {/* Interactive Video Tour Modal */}
-      {isVideoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-4xl bg-slate-950 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
-            <div className="p-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-ping"></span>
-                <span className="font-bold text-white text-sm">Lal Classes Concept School — Campus Video Tour</span>
-              </div>
-              <button
-                onClick={() => setIsVideoModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            
-            <div className="relative aspect-video bg-black flex items-center justify-center">
-              {!videoError ? (
-                <video
-                  src="http://www.lalclasses.com/download/lccs_2026.mp4"
-                  poster="/live-assets/lalposter.webp"
-                  controls
-                  autoPlay
-                  onError={() => setVideoError(true)}
-                  className="w-full h-full object-contain"
-                />
-              ) : (
-                <div className="text-center p-6 space-y-4 max-w-md">
-                  <img src="/live-assets/lalposter.webp" alt="Campus Tour Poster" className="max-h-48 mx-auto rounded-xl shadow-lg border border-slate-700" />
-                  <p className="text-xs text-slate-300">
-                    Online video stream is currently experiencing connectivity. You can explore our campus video tours and celebrations on Facebook.
-                  </p>
-                  <a
-                    href={SCHOOL_INFO.facebook}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer"
-                  >
-                    <span>Watch Videos on Facebook</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
     </section>
   );
